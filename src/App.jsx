@@ -56,14 +56,14 @@ export default function App() {
       <video ref={video} autoPlay muted playsInline />
       <Book projects={projects} page={page} zoom={zoom} onCover={() => turn(1)} onOpen={setOpen} onRestart={() => setPage(1)} />
       <div ref={cursor} className="cursor" />
-      <p className="hint">{error || status}</p>
+      {(error || status.startsWith("Hand control")) && <p className="hint">{error || status}</p>}
+      <button className="help" aria-label="Help" onClick={() => setHelp(true)}>?</button>
       <nav>
         <label>Size
           <input type="range" min="0.6" max="1.5" step="0.05" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
         </label>
         <div>
           <button onClick={() => turn(-1)} disabled={!page}>Back</button>
-          <button onClick={() => setHelp(true)}>Help</button>
           <button onClick={() => turn(1)} disabled={page > projects.length}>Next</button>
         </div>
       </nav>
