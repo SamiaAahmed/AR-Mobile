@@ -58,7 +58,6 @@ export default function App() {
       <div ref={cursor} className="cursor" />
       {(error || status.startsWith("Hand control")) && <p className="hint">{error || status}</p>}
       <button className="help" aria-label="Help" onClick={() => setHelp(true)}>?</button>
-      <span className="brand">Samia</span>
       <div className="zoom">
         <button aria-label="Bigger book" onClick={() => setZoom((z) => Math.min(1.5, z + 0.1))}>+</button>
         <button aria-label="Smaller book" onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))}>−</button>

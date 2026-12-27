@@ -1,4 +1,4 @@
-:root { --bg:#e9e9e9; --blue:#2347f5; --hero:#2b3bcf; --navy:#181466; --lime:#b2ff00; --pink:#ff3d9a; --ink:#0d0d12; }
+:root { --bg:#e9e9e9; --blue:#4c62b5; --hero:#43509a; --navy:#232752; --lime:#b2ff00; --pink:#ff3d9a; --ink:#0d0d12; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "DM Sans", system-ui, sans-serif; background: var(--navy); color: var(--ink); overflow: hidden; }
 h1, h2, strong { font-family: Syne, system-ui, sans-serif; margin: 0; }
@@ -21,8 +21,8 @@ button:disabled { opacity: .4; }
 .bottom { top: 100%; }
 .leaf { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: left; transition: transform .8s; }
 .face { position: absolute; inset: 0; padding: 1.1em; overflow: hidden; border: 4px solid var(--navy); border-radius: 0 12px 12px 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.face.back { transform: rotateY(180deg); border-radius: 12px 0 0 12px; display: flex; flex-direction: column; align-items: flex-start; gap: .8em; box-shadow: inset -20px 0 24px -14px #181466aa; }
-.paper, .end { background: linear-gradient(#2347f540 2px, transparent 2px) 0 0 / 48px 36px, linear-gradient(90deg, #2347f540 2px, transparent 2px) 0 0 / 48px 36px, var(--bg); }
+.face.back { transform: rotateY(180deg); border-radius: 12px 0 0 12px; display: flex; flex-direction: column; align-items: flex-start; gap: .8em; box-shadow: inset -20px 0 24px -14px #232752aa; }
+.paper, .end { background: linear-gradient(#4c62b540 2px, transparent 2px) 0 0 / 48px 36px, linear-gradient(90deg, #4c62b540 2px, transparent 2px) 0 0 / 48px 36px, var(--bg); }
 .face small { background: var(--lime); border-radius: 20px; padding: .3em .8em; }
 .face h2 { font-size: 1.4em; line-height: 1.15; overflow-wrap: anywhere; }
 .face p { margin: 0; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
@@ -30,7 +30,7 @@ button:disabled { opacity: .4; }
 .popup { position: absolute; inset: 7% 7% 7% 6%; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 14px; background: var(--hero); color: #fff; box-shadow: 0 14px 20px #0006; transform-origin: bottom; animation: rise .6s .5s both; }
 .popup .picture { flex: 1; min-height: 0; }
 .popup span { font-size: .95em; }
-.picture { position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: #14123a; color: #fff; border-radius: 10px; overflow: hidden; }
+.picture { position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: #1e2142; color: #fff; border-radius: 10px; overflow: hidden; }
 .picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
 .cursor { position: fixed; z-index: 200; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 4px solid var(--lime); opacity: 0; pointer-events: none; }
@@ -47,7 +47,7 @@ button:disabled { opacity: .4; }
 
 
 /* preloader */
-.loader { gap: 22px; background: radial-gradient(circle at 50% 42%, #2b3bcf 0, var(--navy) 70%); }
+.loader { gap: 22px; background: radial-gradient(circle at 50% 42%, #43509a 0, var(--navy) 70%); }
 .loader::before { content: "Samia"; font: 800 clamp(48px, 15vw, 72px) Syne, sans-serif; background: linear-gradient(100deg, #fff 35%, var(--lime) 50%, #fff 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 1.8s linear infinite; }
 .loader .ring { width: min(60vw, 220px); height: 4px; font-size: 0; border-radius: 4px; background: #ffffff26; overflow: hidden; position: relative; }
 .loader .ring::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: 4px; background: linear-gradient(90deg, var(--lime), var(--pink)); animation: slide 1.2s ease-in-out infinite; }
@@ -92,28 +92,35 @@ button:active { transform: scale(.94); }
 .dock button:disabled { background: var(--line); color: #fff; }
 .hint { top: 72px; left: 14px; right: 14px; margin: 0; padding: 10px; border-radius: 14px; text-align: center; background: var(--navy); }
 
-.tutorial { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: auto; padding: max(18px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom)); background: var(--navy); color: #fff; }
-.tutorial header, .tutorial footer { display: flex; justify-content: space-between; align-items: center; }
-.tutorial header span { font: 800 16px Syne, sans-serif; }
-.tutorial h2 { font-size: 30px; }
-.tutorial p { margin: 0; opacity: .75; line-height: 1.55; }
-.tutorial footer { margin-top: 8px; }
-.tutorial footer button { padding: 14px 30px; }
-.ghost { background: none; color: #fff; opacity: .7; padding: 8px 0; }
-.demo { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 28px; background: radial-gradient(circle, #2b3bcf, #1d1a86); border: 1px solid var(--line); }
-.frame { position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 3/4; transform: translate(-50%, -50%); border: 2px solid #ffffff80; border-radius: 6px 14px 14px 6px; }
-.tip { position: absolute; top: 56%; left: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 10px #b2ff0033; animation: 1.4s ease-in-out infinite alternate; }
-.tip.b { background: var(--pink); box-shadow: 0 0 0 10px #ff3d9a33; }
-.show .a { animation-name: left; } .show .b { animation-name: right; }
-.pinch .a { animation-name: pinchA; } .pinch .b { animation-name: pinchB; }
-.swipe .a { animation-name: swipe; } .swipe .b { display: none; }
-.pull .a, .pull .b { animation-name: pull; } .pull .b { margin-left: 2px; }
+
+/* blue controls, size buttons at the top */
+:root { --glass: rgba(67, 80, 154, .85); --line: rgba(255, 255, 255, .3); }
+.zoom { top: max(14px, env(safe-area-inset-top)); left: 50%; right: auto; transform: translateX(-50%); flex-direction: row-reverse; padding: 2px; }
+.zoom button { width: 44px; height: 40px; }
+
+/* tutorial: a sheet of grid paper with sticker hands */
+.tutorial { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 18px; background: var(--hero); }
+.sheet { width: min(100%, 380px); max-height: 100%; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px; text-align: center; border: 6px solid var(--navy); border-radius: 28px; box-shadow: 10px 12px 0 var(--lime); background: linear-gradient(#4c62b530 2px, transparent 2px) 0 0 / 48px 36px, linear-gradient(90deg, #4c62b530 2px, transparent 2px) 0 0 / 48px 36px, var(--bg); }
+.sheet svg { width: min(100%, 250px, 36dvh); flex-shrink: 0; }
+.sheet h2 { font-size: 24px; }
+.sheet p { margin: 0; min-height: 3em; line-height: 1.5; }
+.sheet .go { align-self: stretch; padding: 14px; background: var(--blue); color: #fff; }
+.sheet .ghost { background: none; color: var(--navy); padding: 4px; }
 .dots { display: flex; gap: 6px; }
-.dots i { width: 8px; height: 8px; border-radius: 8px; background: var(--line); transition: width .3s; }
-.dots i.on { width: 28px; background: var(--lime); }
-@keyframes left { from { transform: translateX(-10px); } to { transform: translateX(-46px); } }
-@keyframes right { from { transform: translateX(10px); } to { transform: translateX(46px); } }
-@keyframes pinchA { from { transform: translateX(-60px); } to { transform: translateX(-12px); } }
-@keyframes pinchB { from { transform: translateX(60px); } to { transform: translateX(12px); } }
-@keyframes swipe { from { transform: translateX(80px); } to { transform: translateX(-80px); } }
-@keyframes pull { to { transform: scale(2.1); } }
+.dots i { width: 10px; height: 10px; border-radius: 10px; background: #4c62b540; transition: width .3s; }
+.dots i.on { width: 30px; background: var(--blue); }
+.hand { transform-origin: 100px 120px; animation: wave 1.2s ease-in-out infinite alternate; }
+.swipe .hand { animation-name: sweep; }
+.pinch .hand { animation-name: squeeze; }
+.pull .hand { animation-name: closer; }
+.spark { transform-origin: 56px 63px; animation: spark 1.2s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes sweep { from { transform: translateX(34px) scale(.85); } to { transform: translateX(-34px) scale(.85); } }
+@keyframes squeeze { from { transform: rotate(8deg); } to { transform: rotate(-2deg) scale(.96); } }
+@keyframes closer { from { transform: scale(.7); } to { transform: scale(1.1); } }
+@keyframes spark { from { transform: scale(0); } to { transform: scale(1.2); } }
+
+/* size buttons in the top left */
+.zoom { left: 14px; transform: none; }
+.spark { transform-origin: 62px 84px; }
+.hand { transform-origin: 118px 160px; }
