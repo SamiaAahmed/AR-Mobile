@@ -12,7 +12,6 @@ export function Picture({ src, alt }) {
 
 const Cover = () => (
   <div className="face paper cover">
-    <span className="star">*</span>
     <strong>Samia Ahmed</strong>
     <span className="hero">Portfolio</span>
     <small>UX/UI Designer</small>
@@ -20,57 +19,47 @@ const Cover = () => (
   </div>
 );
 
-const Title = ({ project }) => (
+const Info = ({ project, number }) => (
   <div className="face back paper">
     {project ? (
       <>
-        <span>Samia Portfolio 2026</span>
         <small>{project.category}</small>
         <h2>{project.title}</h2>
+        <p>{project.overview || project.description}</p>
+        <b>{number}</b>
       </>
     ) : (
-      <h2>Thank you</h2>
+      <h2>Thank you for reading</h2>
     )}
   </div>
 );
 
-const Art = ({ number }) => (
-  <div className="face paper">
-    <div className="slot"><b>{String(number).padStart(2, "0")}</b></div>
-  </div>
-);
-
-export default function Book({ projects, page, onCover, onOpen }) {
+export default function Book({ projects, page, zoom, onCover, onOpen }) {
   const project = projects[page - 1];
-  const total = projects.length + 1; // cover + one leaf per project
+  const total = projects.length + 1;
   return (
-    <div className={`book ${page ? "is-open" : ""}`}>
+    <div className={`book ${page ? "is-open" : ""}`} style={{ "--zoom": zoom }}>
       <div className="board" />
       <div className="side spine" />
       <div className="side fore" />
       <div className="side top" />
       <div className="side bottom" />
       {page > 0 && <div className="board left" />}
-
-      {Array.from({ length: total }, (_, i) => {
-        const turned = i < page;
-        return (
-          <div
-            key={i}
-            className="leaf"
-            style={{ transform: turned ? `translateZ(${i + 1}px) rotateY(-180deg)` : `translateZ(${total - i}px)` }}
-            onClick={i === 0 && !page ? onCover : undefined}
-          >
-            {i === 0 ? <Cover /> : <Art number={i} />}
-            <Title project={projects[i]} />
-          </div>
-        );
-      })}
-
+      {Array.from({ length: total }, (_, i) => (
+        <div
+          key={i}
+          className="leaf"
+          style={{ transform: i < page ? `translateZ(${i + 1}px) rotateY(-180deg)` : `translateZ(${total - i}px)` }}
+          onClick={i === 0 && !page ? onCover : undefined}
+        >
+          {i === 0 ? <Cover /> : <div className="face paper" />}
+          <Info project={projects[i]} number={i + 1} />
+        </div>
+      ))}
       {project && (
         <button key={project.id} className="popup" onClick={() => onOpen(project)}>
           <Picture src={project.image_url} alt={project.title} />
-          <i>*</i><i>*</i><i>*</i>
+          <span>{project.video_url ? "Watch video" : "View project"}</span>
         </button>
       )}
     </div>

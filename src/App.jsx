@@ -1,65 +1,73 @@
 import { useEffect, useRef, useState } from "react";
 import Book from "./Components/Comman/Book";
 import Player from "./Components/Comman/Player";
+import Tutorial from "./Components/Comman/Tutorial";
 import useHands from "./Components/Comman/useHands";
 import { getProjects } from "./lib/data";
+
+const Loader = ({ text }) => (
+  <div className="loader"><div className="ring">*</div><p>{text}</p></div>
+);
 
 export default function App() {
   const video = useRef();
   const cursor = useRef();
-  const [started, setStarted] = useState(false);
   const [projects, setProjects] = useState(null);
   const [error, setError] = useState("");
+  const [waited, setWaited] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [help, setHelp] = useState(false);
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState(null);
+  const [zoom, setZoom] = useState(1);
 
   useEffect(() => {
-    getProjects().then((r) => {
-      setProjects(r.projects);
-      setError(r.error || "");
-    });
+    setTimeout(() => setWaited(true), 1500);
+    getProjects()
+      .then((r) => { setProjects(r.projects); setError(r.error || ""); })
+      .catch((e) => { setProjects([]); setError(e.message); });
   }, []);
 
   const turn = (step) =>
     setPage((p) => Math.max(0, Math.min(projects?.length || 0, p + step)));
+  const busy = open || help;
 
-  const inside = (selector, x, y) => {
+  const over = (selector, x, y) => {
     const r = document.querySelector(selector)?.getBoundingClientRect();
     return r && x > r.left && x < r.right && y > r.top && y < r.bottom;
   };
 
-  const status = useHands(started, video, cursor, {
+  const { status, ready } = useHands(started, video, cursor, {
     pinch: (x, y) => {
-      if (!open && page === 0 && inside(".book", x, y)) turn(1);
-      return !open && inside(".popup", x, y);
+      if (busy) return false;
+      if (page === 0 && over(".book", x, y)) turn(1);
+      return Boolean(over(".popup", x, y));
     },
     pull: () => setOpen(projects[page - 1]),
-    swipe: (dir) => !open && page > 0 && turn(dir),
+    turn: (dir) => !busy && turn(dir),
   });
 
-  if (!started)
-    return (
-      <main className="start">
-        <h1>Samia Ahmed</h1>
-        <p>Pinch the cover to open. Swipe to turn the page. Pinch a project and pull it closer.</p>
-        <button onClick={() => setStarted(true)}>Start camera</button>
-      </main>
-    );
+  if (!projects || !waited) return <Loader text="Loading portfolio..." />;
+  if (!started) return <Tutorial button="Start camera" onDone={() => setStarted(true)} />;
 
   return (
     <main className="stage">
       <video ref={video} autoPlay muted playsInline />
-      {projects && (
-        <Book projects={projects} page={page} onCover={() => turn(1)} onOpen={setOpen} />
-      )}
+      <Book projects={projects} page={page} zoom={zoom} onCover={() => turn(1)} onOpen={setOpen} />
       <div ref={cursor} className="cursor" />
       <p className="hint">{error || status}</p>
-      {page > 0 && (
-        <nav>
-          <button onClick={() => turn(-1)}>Back</button>
+      <nav>
+        <label>Size
+          <input type="range" min="0.6" max="1.5" step="0.05" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
+        </label>
+        <div>
+          <button onClick={() => turn(-1)} disabled={!page}>Back</button>
+          <button onClick={() => setHelp(true)}>Help</button>
           <button onClick={() => turn(1)} disabled={page === projects.length}>Next</button>
-        </nav>
-      )}
+        </div>
+      </nav>
+      {!ready && <Loader text="Starting camera..." />}
+      {help && <Tutorial button="Got it" onDone={() => setHelp(false)} />}
       {open && <Player project={open} onClose={() => setOpen(null)} />}
     </main>
   );

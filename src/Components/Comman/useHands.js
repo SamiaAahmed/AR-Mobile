@@ -8,12 +8,13 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export default function useHands(started, videoRef, cursorRef, actions) {
   const act = useRef(actions);
   act.current = actions;
-  const [status, setStatus] = useState("Loading hand tracking...");
+  const [status, setStatus] = useState("Show your hand to the camera");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!started) return;
-    let frame, stream, hands, alive = true;
-    let pinching = false, grab = 0, trail = [], wait = 0, last = -1;
+    let frame, stream, hands, alive = true, mirror = false;
+    let start = null, trail = [], wait = 0, last = -1;
 
     const loop = () => {
       frame = requestAnimationFrame(loop);
@@ -24,48 +25,54 @@ export default function useHands(started, videoRef, cursorRef, actions) {
       const p = hands.detectForVideo(v, now).landmarks[0];
       const dot = cursorRef.current;
       dot.style.opacity = p ? 1 : 0;
-      if (!p) { pinching = false; trail = []; return; }
+      if (!p) { start = null; trail = []; return; }
 
-      // match the cropped full-screen video
-      const s = Math.max(window.innerWidth / v.videoWidth, window.innerHeight / v.videoHeight);
+      const W = window.innerWidth, H = window.innerHeight;
+      const s = Math.max(W / v.videoWidth, H / v.videoHeight);
       const w = v.videoWidth * s, h = v.videoHeight * s;
-      const px = (q) => ({
-        x: q.x * w - (w - window.innerWidth) / 2,
-        y: q.y * h - (h - window.innerHeight) / 2,
-      });
-      const thumb = px(p[4]), index = px(p[8]);
+      const px = (q) => {
+        const x = q.x * w - (w - W) / 2;
+        return { x: mirror ? W - x : x, y: q.y * h - (h - H) / 2 };
+      };
+      const thumb = px(p[4]), index = px(p[8]), palm = px(p[9]);
       const x = (thumb.x + index.x) / 2, y = (thumb.y + index.y) / 2;
-      const size = dist(px(p[0]), px(p[9]));
+      const size = dist(px(p[0]), palm);
       const ratio = dist(thumb, index) / size;
       dot.style.transform = `translate(${x}px, ${y}px)`;
 
-      if (!pinching && ratio < 0.3) {
-        pinching = true;
-        grab = act.current.pinch(x, y) ? size : 0;
-      } else if (pinching && ratio > 0.5) {
-        pinching = false;
-        wait = now + 500;
+      if (!start && ratio < 0.35) {
+        start = { x, size, onProject: act.current.pinch(x, y), done: false };
+      } else if (start && ratio > 0.55) {
+        start = null;
+        wait = now + 400;
       }
-      dot.classList.toggle("on", pinching);
+      dot.classList.toggle("on", Boolean(start));
 
-      if (pinching) {
-        trail = [];
-        if (grab && size > grab * 1.25) { grab = 0; act.current.pull(); }
-        return;
-      }
-      trail = [...trail.filter((t) => now - t.time < 300), { x: index.x, time: now }];
-      const moved = index.x - trail[0].x;
-      if (now > wait && Math.abs(moved) > window.innerWidth * 0.3) {
-        act.current.swipe(moved < 0 ? 1 : -1);
+      const flip = (dir) => {
+        act.current.turn(dir);
+        setStatus(dir > 0 ? "Next page" : "Previous page");
         trail = [];
         wait = now + 900;
+      };
+
+      if (start) {
+        trail = [];
+        if (start.done) return;
+        if (start.onProject && size > start.size * 1.2) { start.done = true; act.current.pull(); }
+        else if (Math.abs(x - start.x) > W * 0.18) { start.done = true; flip(x < start.x ? 1 : -1); }
+        return;
       }
+      trail = [...trail.filter((t) => now - t.time < 400), { x: palm.x, time: now }];
+      const moved = palm.x - trail[0].x;
+      if (now > wait && Math.abs(moved) > W * 0.18) flip(moved < 0 ? 1 : -1);
     };
 
     (async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         if (!alive) return;
+        mirror = stream.getVideoTracks()[0].getSettings().facingMode !== "environment";
+        videoRef.current.style.transform = mirror ? "scaleX(-1)" : "";
         videoRef.current.srcObject = stream;
         const files = await FilesetResolver.forVisionTasks(WASM);
         hands = await HandLandmarker.createFromOptions(files, {
@@ -74,10 +81,11 @@ export default function useHands(started, videoRef, cursorRef, actions) {
           numHands: 1,
         });
         if (!alive) return;
-        setStatus("Show your hand to the camera");
+        setReady(true);
         loop();
       } catch (e) {
-        setStatus(`Could not start: ${e.message}. Allow the camera and use https.`);
+        setStatus(`Hand control is off: ${e.message}. You can still tap.`);
+        setReady(true);
       }
     })();
 
@@ -89,5 +97,5 @@ export default function useHands(started, videoRef, cursorRef, actions) {
     };
   }, [started, videoRef, cursorRef]);
 
-  return status;
+  return { status, ready };
 }
