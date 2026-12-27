@@ -58,14 +58,18 @@ export default function App() {
       <div ref={cursor} className="cursor" />
       {(error || status.startsWith("Hand control")) && <p className="hint">{error || status}</p>}
       <button className="help" aria-label="Help" onClick={() => setHelp(true)}>?</button>
-      <nav>
-        <label>Size
-          <input type="range" min="0.6" max="1.5" step="0.05" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
-        </label>
+      <span className="brand">Samia</span>
+      <div className="zoom">
+        <button aria-label="Bigger book" onClick={() => setZoom((z) => Math.min(1.5, z + 0.1))}>+</button>
+        <button aria-label="Smaller book" onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))}>−</button>
+      </div>
+      <nav className="dock">
+        <button aria-label="Previous page" onClick={() => turn(-1)} disabled={!page}>‹</button>
         <div>
-          <button onClick={() => turn(-1)} disabled={!page}>Back</button>
-          <button onClick={() => turn(1)} disabled={page > projects.length}>Next</button>
+          <span>{page === 0 ? "Cover" : page > projects.length ? "The end" : `Project ${page} of ${projects.length}`}</span>
+          <progress value={page} max={projects.length + 1} />
         </div>
+        <button aria-label="Next page" onClick={() => turn(1)} disabled={page > projects.length}>›</button>
       </nav>
       {!ready && <Loader text="Starting camera..." />}
       {help && <Tutorial button="Got it" onDone={() => setHelp(false)} />}
