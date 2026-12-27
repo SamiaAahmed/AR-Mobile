@@ -11,11 +11,14 @@ export function Picture({ src, alt }) {
 }
 
 const Cover = () => (
-  <div className="face paper cover">
-    <strong>Samia Ahmed</strong>
-    <span className="hero">Portfolio</span>
-    <small>UX/UI Designer</small>
-    <small>Frontend Developer</small>
+  <div className="face cover">
+    <span className="sticker">*</span>
+    <strong>Portfolio</strong>
+    <span className="name">Samia</span>
+    <span className="journal">Journal</span>
+    <small>UX/UI and frontend, 2026</small>
+    <span className="strap" />
+    <span className="ribbon" />
   </div>
 );
 
@@ -34,7 +37,7 @@ const Info = ({ project, number }) => (
   </div>
 );
 
-export default function Book({ projects, page, zoom, onCover, onOpen }) {
+export default function Book({ projects, page, zoom, onCover, onOpen, onRestart }) {
   const project = projects[page - 1];
   const total = projects.length + 1;
   return (
@@ -56,6 +59,12 @@ export default function Book({ projects, page, zoom, onCover, onOpen }) {
           <Info project={projects[i]} number={i + 1} />
         </div>
       ))}
+      {page > projects.length && (
+        <div className="end" style={{ transform: `translateZ(${total + 2}px)` }}>
+          <strong>The end</strong>
+          <button onClick={onRestart}>Back to first page</button>
+        </div>
+      )}
       {project && (
         <button key={project.id} className="popup" onClick={() => onOpen(project)}>
           <Picture src={project.image_url} alt={project.title} />

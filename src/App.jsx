@@ -29,7 +29,7 @@ export default function App() {
   }, []);
 
   const turn = (step) =>
-    setPage((p) => Math.max(0, Math.min(projects?.length || 0, p + step)));
+    setPage((p) => Math.max(0, Math.min((projects?.length || 0) + 1, p + step)));
   const busy = open || help;
 
   const over = (selector, x, y) => {
@@ -40,6 +40,7 @@ export default function App() {
   const { status, ready } = useHands(started, video, cursor, {
     pinch: (x, y) => {
       if (busy) return false;
+      if (over(".end button", x, y)) setPage(1);
       if (page === 0 && over(".book", x, y)) turn(1);
       return Boolean(over(".popup", x, y));
     },
@@ -53,7 +54,7 @@ export default function App() {
   return (
     <main className="stage">
       <video ref={video} autoPlay muted playsInline />
-      <Book projects={projects} page={page} zoom={zoom} onCover={() => turn(1)} onOpen={setOpen} />
+      <Book projects={projects} page={page} zoom={zoom} onCover={() => turn(1)} onOpen={setOpen} onRestart={() => setPage(1)} />
       <div ref={cursor} className="cursor" />
       <p className="hint">{error || status}</p>
       <nav>
@@ -63,7 +64,7 @@ export default function App() {
         <div>
           <button onClick={() => turn(-1)} disabled={!page}>Back</button>
           <button onClick={() => setHelp(true)}>Help</button>
-          <button onClick={() => turn(1)} disabled={page === projects.length}>Next</button>
+          <button onClick={() => turn(1)} disabled={page > projects.length}>Next</button>
         </div>
       </nav>
       {!ready && <Loader text="Starting camera..." />}

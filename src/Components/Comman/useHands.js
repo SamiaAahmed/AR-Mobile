@@ -15,6 +15,11 @@ export default function useHands(started, videoRef, cursorRef, actions) {
     if (!started) return;
     let frame, stream, hands, alive = true, mirror = false;
     let start = null, trail = [], wait = 0, last = -1;
+    let seen = 0, pinchSince = 0, armed = false, palm = null;
+
+    const reset = () => {
+      start = null; trail = []; palm = null; seen = 0; pinchSince = 0; armed = false;
+    };
 
     const loop = () => {
       frame = requestAnimationFrame(loop);
@@ -25,7 +30,8 @@ export default function useHands(started, videoRef, cursorRef, actions) {
       const p = hands.detectForVideo(v, now).landmarks[0];
       const dot = cursorRef.current;
       dot.style.opacity = p ? 1 : 0;
-      if (!p) { start = null; trail = []; return; }
+      if (!p) return reset();
+      if (!seen) seen = now;
 
       const W = window.innerWidth, H = window.innerHeight;
       const s = Math.max(W / v.videoWidth, H / v.videoHeight);
@@ -34,37 +40,52 @@ export default function useHands(started, videoRef, cursorRef, actions) {
         const x = q.x * w - (w - W) / 2;
         return { x: mirror ? W - x : x, y: q.y * h - (h - H) / 2 };
       };
-      const thumb = px(p[4]), index = px(p[8]), palm = px(p[9]);
+      // smoothing removes the shaking
+      const raw = px(p[9]);
+      palm = palm ? { x: palm.x + (raw.x - palm.x) * 0.35, y: palm.y + (raw.y - palm.y) * 0.35 } : raw;
+      const thumb = px(p[4]), index = px(p[8]);
       const x = (thumb.x + index.x) / 2, y = (thumb.y + index.y) / 2;
-      const size = dist(px(p[0]), palm);
+      const size = dist(px(p[0]), raw);
       const ratio = dist(thumb, index) / size;
       dot.style.transform = `translate(${x}px, ${y}px)`;
-
-      if (!start && ratio < 0.35) {
-        start = { x, size, onProject: act.current.pinch(x, y), done: false };
-      } else if (start && ratio > 0.55) {
-        start = null;
-        wait = now + 400;
-      }
-      dot.classList.toggle("on", Boolean(start));
 
       const flip = (dir) => {
         act.current.turn(dir);
         setStatus(dir > 0 ? "Next page" : "Previous page");
         trail = [];
-        wait = now + 900;
+        armed = false;
+        wait = now + 1500;
       };
 
+      // a pinch only counts after holding it briefly
+      if (ratio < 0.28) pinchSince = pinchSince || now;
+      else if (!start) pinchSince = 0;
+      if (!start && pinchSince && now - pinchSince > 220) {
+        start = { x: palm.x, size, onProject: act.current.pinch(x, y), done: false };
+      } else if (start && ratio > 0.5) {
+        start = null;
+        pinchSince = 0;
+        armed = false;
+        wait = now + 1000;
+      }
+      dot.classList.toggle("on", Boolean(start));
+
+      trail = [...trail.filter((t) => now - t.time < 450), { x: palm.x, time: now }];
+      const moved = palm.x - trail[0].x;
+
       if (start) {
-        trail = [];
         if (start.done) return;
-        if (start.onProject && size > start.size * 1.2) { start.done = true; act.current.pull(); }
-        else if (Math.abs(x - start.x) > W * 0.18) { start.done = true; flip(x < start.x ? 1 : -1); }
+        if (start.onProject && size > start.size * 1.35) { start.done = true; act.current.pull(); }
+        else if (Math.abs(palm.x - start.x) > W * 0.28) { start.done = true; flip(palm.x < start.x ? 1 : -1); }
         return;
       }
-      trail = [...trail.filter((t) => now - t.time < 400), { x: palm.x, time: now }];
-      const moved = palm.x - trail[0].x;
-      if (now > wait && Math.abs(moved) > W * 0.18) flip(moved < 0 ? 1 : -1);
+      if (pinchSince || now < wait || now - seen < 700) return;
+      // the hand has to rest before the next swipe, so moving back does nothing
+      if (!armed) {
+        armed = now - trail[0].time > 300 && Math.abs(moved) < W * 0.05;
+        return;
+      }
+      if (Math.abs(moved) > W * 0.3) flip(moved < 0 ? 1 : -1);
     };
 
     (async () => {

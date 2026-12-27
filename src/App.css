@@ -5,7 +5,6 @@ h1, h2, strong { font-family: Syne, system-ui, sans-serif; margin: 0; }
 button { font: inherit; border: 0; cursor: pointer; background: var(--lime); color: var(--ink); border-radius: 30px; padding: 10px 20px; }
 button:disabled { opacity: .4; }
 .loader, .tutorial { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; background: var(--navy); color: #fff; }
-.ring { width: 90px; height: 90px; border-radius: 50%; border: 6px solid var(--hero); border-top-color: var(--lime); display: grid; place-items: center; font: 800 44px Syne; color: var(--pink); animation: spin 1s linear infinite; }
 .tutorial svg { width: min(90vw, 340px); }
 .tutorial p { max-width: 320px; margin: 0; }
 .dots { display: flex; gap: 8px; }
@@ -37,9 +36,6 @@ button:disabled { opacity: .4; }
 .face h2 { font-size: 1.4em; line-height: 1.15; overflow-wrap: anywhere; }
 .face p { margin: 0; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 .face b { margin-top: auto; color: var(--blue); }
-.cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8em; cursor: pointer; }
-.cover strong { font-size: 1.4em; }
-.cover .hero { align-self: stretch; background: var(--hero); color: #fff; font: 800 1.8em Syne, sans-serif; text-align: center; padding: .9em 0; border-radius: 14px; }
 .popup { position: absolute; inset: 7% 7% 7% 6%; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 14px; background: var(--hero); color: #fff; box-shadow: 0 14px 20px #0006; transform-origin: bottom; animation: rise .6s .5s both; }
 .popup .picture { flex: 1; min-height: 0; }
 .popup span { font-size: .95em; }
@@ -59,9 +55,34 @@ nav label { display: flex; align-items: center; gap: 10px; padding: 6px 14px; bo
 .media video, .media iframe { width: 100%; height: 100%; border: 0; border-radius: 14px; background: #000; object-fit: contain; }
 .player p { margin: 0; max-height: 22dvh; overflow: auto; line-height: 1.5; }
 
-@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes tap { to { transform: translateY(-34px); } }
 @keyframes swipe { from { transform: translateX(30px); } to { transform: translateX(-90px); } }
 @keyframes pull { to { transform: scale(1.5); } }
 @keyframes rise { from { transform: translateZ(40px) rotateX(-90deg); opacity: 0; } to { transform: translateZ(50px) rotateX(-8deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } }
+
+
+/* preloader */
+.loader { gap: 22px; background: radial-gradient(circle at 50% 42%, #2b3bcf 0, var(--navy) 70%); }
+.loader::before { content: "Samia"; font: 800 clamp(48px, 15vw, 72px) Syne, sans-serif; background: linear-gradient(100deg, #fff 35%, var(--lime) 50%, #fff 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 1.8s linear infinite; }
+.loader .ring { width: min(60vw, 220px); height: 4px; font-size: 0; border-radius: 4px; background: #ffffff26; overflow: hidden; position: relative; }
+.loader .ring::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: 4px; background: linear-gradient(90deg, var(--lime), var(--pink)); animation: slide 1.2s ease-in-out infinite; }
+.loader p { margin: 0; opacity: .75; font-size: 14px; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+/* journal cover: sized to fit the page */
+.face.cover { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .4em; padding: 1em 2em 1em 1em; cursor: pointer; color: #fff; background: linear-gradient(#ffffff1f 2px, transparent 2px) 0 0 / 34px 34px, linear-gradient(90deg, #ffffff1f 2px, transparent 2px) 0 0 / 34px 34px, var(--hero); }
+.face.cover strong { font-size: 1.05em; text-transform: uppercase; }
+.cover .name { font: 800 2em/1.1 Syne, sans-serif; color: var(--lime); }
+.cover .journal { font: italic 700 1.6em Georgia, serif; }
+.face.cover small { margin-top: 1.2em; color: var(--ink); font-size: .7em; }
+.cover .sticker { position: absolute; top: .1em; left: .25em; font: 800 3.4em Syne, sans-serif; color: var(--pink); }
+.cover .strap { position: absolute; top: 0; bottom: 0; right: .8em; width: .6em; background: var(--navy); }
+.cover .ribbon { position: absolute; top: 0; right: 3em; width: 1.3em; height: 3.6em; background: var(--pink); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+
+/* end page */
+.end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2em; padding: 1em; text-align: center; background: var(--bg); border: 4px solid var(--navy); border-radius: 0 12px 12px 0; animation: fade .3s .7s both; }
+.end strong { font-size: 1.6em; }
+.end button { font-size: .9em; }
+@keyframes fade { from { opacity: 0; } }
